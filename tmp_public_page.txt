@@ -1,0 +1,630 @@
+    (async () => {
+      setLoadingBook(true);
+      const searchTitle = activeTab === 'constitution' ? 'دستور' : 'عقوب';
+      const matched = books.find(b => normalizeBookTitle(b.title).includes(normalizeBookTitle(searchTitle)));
+      if (!matched) {
+        setLoadingBook(false);
+        return;
+      }
+      
+      const bookId = matched.id;
+      const [{ data: pageData }, { data: chapterData }, { data: articleData }] = await Promise.all([
+        supabase.from('book_pages').select('*').eq('book_id', bookId).order('sort_order', { ascending: true }),
+        supabase.from('constitution_chapters').select('*').eq('book_id', bookId).eq('is_visible', true).order('sort_order', { ascending: true }),
+        supabase.from('constitution_articles').select('*').eq('book_id', bookId).eq('is_visible', true).order('sort_order', { ascending: true }),
+      ]);
+      
+      if (active) {
+        setBookPages((pageData || []) as BookPage[]);
+        setBookChapters((chapterData || []) as ConstitutionChapter[]);
+        setBookArticles((articleData || []) as ConstitutionArticle[]);
+        setSelectedBookObj(matched);
+        setLoadingBook(false);
+      }
+    })();
+    return () => { active = false; };
+  }, [activeTab, books]);
+
+  const handleCopyIp = () => {
+    const ip = settings?.server_ip || '82.47.102.145:30120';
+    navigator.clipboard.writeText(ip);
+    setCopiedIp(true);
+    setTimeout(() => setCopiedIp(false), 2000);
+  };
+
+  const SIDEBAR_NAV = [
+    { id: 'home', name: 'الرئيسية', icon: LayoutPanelTop },
+    { id: 'categories', name: 'الأقسام', icon: Building2 },
+    { id: 'rules', name: 'القوانين', icon: FileText },
+    { id: 'penalties', name: 'العقوبات', icon: Scale },
+    { id: 'constitution', name: 'الدستور', icon: Shield },
+    { id: 'jobs', name: 'الوظائف', icon: Users },
+    { id: 'leadership', name: 'القيادة', icon: Crown },
+    { id: 'wiki', name: 'ويكي المدينة', icon: BookOpen },
+    { id: 'updates', name: 'التحديثات', icon: RefreshCw },
+  ];
+
+  const tabs = mainTabs;
+
+  const HOMEPAGE_CATEGORIES = [
+    { id: 'police', name: 'قوانين الشرطة', desc: 'التعليمات، بروتوكولات الاعتقال، وقواعد استخدام القوة للقطاع الأمني.', icon: Shield, count: '28 قانون', img: 'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?q=80&w=400' },
+    { id: 'ems', name: 'قوانين الإساب', desc: 'بروتوكولات الإنعاش، الرعاية الطبية، وقواعد حماية حياة المواطنين.', icon: MessageCircle, count: '16 قانون', img: 'https://images.unsplash.com/photo-1587351021759-3e566b6af7cc?q=80&w=400' },
+    { id: 'gangs', name: 'قوانين العصابات', desc: 'أنظمة السطو، النفوذ، والحدود القانونية للعمليات الإجرامية.', icon: Swords, count: '22 قانون', img: 'https://images.unsplash.com/photo-1579373903781-fd5c0c30c4cd?q=80&w=400' },
+    { id: 'judiciary', name: 'القوانين المدنية والقضاء', desc: 'حقوق المواطنين، المرافعات، وقواعد التجارة والأعمال داخل المدينة.', icon: Scale, count: '12 قانون', img: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?q=80&w=400' },
+    { id: 'management', name: 'إدارة المدينة', desc: 'الصلاحيات الإدارية، طلبات التعويضات، وآليات تقديم البلاغات والشكاوى.', icon: Crown, count: '14 قانون', img: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=400' },
+    { id: 'constitution', name: 'الدستور العام', desc: 'المرجع التشريعي الأساسي والحقوق العامة والخاصة للمواطنين.', icon: FileText, count: '8 قوانين', img: 'https://images.unsplash.com/photo-1505664194779-8bebcb95c539?q=80&w=400' },
+  ];
+
+  const fallbackUpdates = [
+    { date: '٢ أغسطس ٢٠٢٦', tag: 'جديد', tagClass: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400', dept: 'وزارة العدل', text: 'تعديل المادة 4 من دستور المدينة رسمياً.' },
+    { date: '٣٠ يوليو ٢٠٢٦', tag: 'تعديل', tagClass: 'bg-blue-500/10 border-blue-500/20 text-blue-400', dept: 'قطاع الشرطة', text: 'تعديل لوائح استخدام القوة في الاعتقالات.' },
+    { date: '٢٥ يوليو ٢٠٢٦', tag: 'تعديل', tagClass: 'bg-blue-500/10 border-blue-500/20 text-[#4A8DFF]', dept: 'الإدارة العامة', text: 'إضافة شروط تقديم الشكاوى الرسمية.' },
+  ];
+
+  const getTimelineUpdates = () => {
+    // Sort rules by created_at desc to find actual live updates
+    const liveRules = [...rules]
+      .sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime())
+      .slice(0, 4);
+
+    if (liveRules.length > 0) {
+      return liveRules.map((rule, idx) => {
+        const dateObj = new Date(rule.created_at || Date.now());
+        const formattedDate = dateObj.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+        const isNew = idx === 0;
+        return {
+          date: formattedDate,
+          tag: isNew ? 'جديد' : 'تحديث',
+          tagClass: isNew ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-blue-500/10 border-blue-500/20 text-blue-400',
+          text: rule.title,
+          dept: categories.find(c => c.id === rule.category_id)?.name || 'الأنظمة العامة'
+        };
+      });
+    }
+    return fallbackUpdates;
+  };
+
+  const COMMUNITY_FEATURES = [
+    { title: 'العقارات والشركات', desc: 'شراء وتملك العقارات والشركات التجارية الحرة داخل المدينة بشكل واقعي.', icon: Building2 },
+    { title: 'معارض السيارات الفاخرة', desc: 'أنظمة قيادة متقدمة واستيراد للسيارات الرياضية الفاخرة وتعديلها بالكامل.', icon: Car },
+    { title: 'البنوك والبورصة', desc: 'نظام بنكي متطور متكامل مع تحويلات سريعة وقروض واستثمار ذكي.', icon: LayoutPanelTop },
+    { title: 'الفصائل الرسمية', desc: 'انضم لقطاع الشرطة أو الطوارئ الطبية أو القضاء وكن جزءاً من نظام ساندي.', icon: Users },
+    { title: 'حرب النفوذ والعصابات', desc: 'أنظمة سيطرة ذكية على المناطق ومستودعات الأسلحة والممنوعات للعصابات.', icon: Swords },
+    { title: 'العدالة والمحاكم', desc: 'قوانين دستورية صارمة ومرافعات علنية لضمان حقوقك المدنية.', icon: Scale },
+  ];
+
+  const FAQ_ITEMS = [
+    { q: 'كيف يمكنني الانضمام إلى قطاع الشرطة؟', a: 'يمكنك التقديم عبر فتح تذكرة (Ticket) في سيرفر الديسكورد وتعبئة النموذج الخاص بالتوظيف، ثم اجتياز المقابلة الصوتية والتدريب الميداني.' },
+    { q: 'ما هي عقوبة مخالفة قوانين السطو؟', a: 'تختلف العقوبة حسب حجم السطو (سوبرماركت، محطة، بنك صغير، بنك رئيسي)، وتبدأ من سجن لمدة ٣٠ دقيقة وغرامة ٢٠,٠٠٠$ وتصل إلى سجن ١٢٠ دقيقة وغرامات عالية مع مصادرة الأسلحة.' },
+    { q: 'كيف يمكنني شراء سيارة أو عقار؟', a: 'توجه إلى المعرض الرئيسي للسيارات في المدينة، أو تواصل مع الوكلاء العقاريين لشراء العقارات والمنازل المسجلة.' },
+    { q: 'هل يسمح بالخروج عن طور رول بلاي (Fail RP)؟', a: 'يمنع تماماً الخروج عن طور الرول بلاي أو استخدام معلومات من خارج اللعبة (Metagaming)، ومخالفة ذلك تعرضك للحظر الفوري من المدينة.' },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#09090B] text-[#A0A3AD] flex flex-col md:flex-row relative overflow-x-hidden select-none font-['Tajawal']" dir="rtl">
+      
+      {/* Dynamic Grid HUD and Neon Backdrops */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div className="tech-grid-overlay absolute inset-0 opacity-[0.2]" />
+        <div className="glow-orb w-[600px] h-[600px] -top-80 -right-80 bg-amber-500/[0.04]" />
+        <div className="glow-orb w-[700px] h-[700px] top-1/4 -left-90 bg-blue-500/[0.03]" />
+        <div className="glow-orb w-[600px] h-[600px] bottom-0 right-10 bg-red-500/[0.03]" />
+      </div>
+
+      {/* MOBILE HUD TOP HEADER */}
+      <div className="md:hidden fixed top-0 left-0 right-0 z-40 bg-[#121317]/90 border-b border-[#232428] backdrop-blur-xl px-5 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          {settings.logo_url ? (
+            <img src={settings.logo_url} alt="Logo" className="w-10 h-10 rounded-xl object-cover border border-white/5" />
+          ) : (
+            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+              <Gamepad2 className="w-5 h-5 text-amber-500" />
+            </div>
+          )}
+          <span className="font-black text-white text-base tracking-wide bg-gradient-to-l from-white to-zinc-400 bg-clip-text text-transparent">
+            {settings.server_name}
+          </span>
+        </div>
+      </div>
+
+      {/* PERSISTENT LUXURIOUS RIGHT SIDEBAR (ROCKSTAR/RIOT LAUNCHER ACCENT) */}
+      <aside className="hidden md:flex fixed top-0 bottom-0 right-0 z-30 w-80 bg-[#121317]/95 border-l border-[#232428] backdrop-blur-2xl flex-col justify-between p-6 carbon-stripes">
+        <div className="space-y-6">
+          {/* Logo and Brand Heading */}
+          <div className="text-center pb-5 border-b border-[#232428] relative">
+            <div className="relative group cursor-pointer inline-block mb-3">
+              <div className="absolute -inset-1.5 bg-gradient-to-r from-[#E0B14B] to-[#C9972F] rounded-[1.8rem] opacity-25 group-hover:opacity-75 blur-md transition-all duration-700 animate-pulse" />
+              {settings.logo_url ? (
+                <img 
+                  src={settings.logo_url} 
+                  alt="Logo" 
+                  className="relative w-24 h-24 rounded-2xl object-cover border border-white/10 shadow-2xl transition-all duration-500 group-hover:scale-105" 
+                />
+              ) : (
+                <div className="relative w-24 h-24 rounded-2xl bg-gradient-to-br from-amber-500/20 to-amber-700/10 border border-amber-500/20 flex items-center justify-center transition-all duration-500 group-hover:scale-105">
+                  <Gamepad2 className="w-10 h-10 text-amber-500" />
+                </div>
+              )}
+            </div>
+            
+            <h1 className="text-2xl font-black tracking-tight leading-tight">
+              <span className="bg-gradient-to-r from-white via-[#E0B14B] to-[#C9972F] bg-clip-text text-transparent drop-shadow-[0_2px_8px_rgba(224,177,75,0.2)]">
+                {settings.server_name}
+              </span>
+            </h1>
+            <div className="flex items-center justify-center gap-1.5 mt-2.5 bg-[#2ECC71]/10 border border-[#2ECC71]/20 px-3 py-1 rounded-full w-fit mx-auto shadow-[0_0_15px_rgba(46,204,113,0.05)]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#2ECC71] animate-pulse shadow-[0_0_8px_rgba(46,204,113,0.8)]" />
+              <span className="text-[9px] font-black text-[#2ECC71] uppercase tracking-wider">متصل الآن</span>
+            </div>
+          </div>
+
+          {/* Navigation Links */}
+          <nav className="space-y-1">
+            {SIDEBAR_NAV.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-300 relative overflow-hidden group ${
+                    isActive 
+                      ? 'bg-gradient-to-r from-[#E0B14B] to-[#C9972F] text-zinc-950 shadow-[0_4px_20px_rgba(224,177,75,0.25)] font-bold scale-[1.01]' 
+                      : 'text-[#A0A3AD] hover:text-white hover:bg-white/5'
+                  }`}
+                >
+                  <tab.icon className={`w-4.5 h-4.5 ${isActive ? 'text-zinc-950' : 'text-[#A0A3AD] group-hover:text-white transition-colors'}`} />
+                  <span>{tab.name}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Tactical HUD bottom panel */}
+        <div className="space-y-4 pt-6 border-t border-[#232428]">
+          {/* Server details */}
+          <div className="p-3 bg-[#121317]/60 border border-[#232428] rounded-2xl relative overflow-hidden space-y-2.5 shadow-md">
+            <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-white/10" />
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-zinc-500 font-bold">معرف الاتصال:</span>
+              <span className="text-white font-mono font-bold" dir="ltr">{settings.server_ip || '82.47.102.145:30120'}</span>
+            </div>
+            
+            <div className="flex gap-2">
+              <button 
+                onClick={handleCopyIp}
+                className="flex-1 py-2 rounded-lg bg-zinc-900 border border-[#232428] hover:border-amber-500/30 text-white font-bold text-[10px] flex items-center justify-center gap-1.5 transition"
+              >
+                {copiedIp ? (
+                  <>
+                    <Check className="w-3 h-3 text-[#2ECC71]" />
+                    <span>تم النسخ</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3 h-3" />
+                    <span>نسخ IP</span>
+                  </>
+                )}
+              </button>
+              <a 
+                href={settings.discord_url} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="px-3 py-2 rounded-lg bg-[#4A8DFF]/15 border border-[#4A8DFF]/25 hover:border-[#4A8DFF]/60 text-[#4A8DFF] font-bold text-[10px] flex items-center justify-center transition"
+              >
+                <MessageCircle className="w-3 h-3" />
+              </a>
+            </div>
+          </div>
+
+          {/* Social connections */}
+          <div className="flex items-center justify-center gap-4 text-zinc-500 pt-1">
+            <a href="#" className="hover:text-white transition"><MessageCircle className="w-4 h-4" /></a>
+            <a href="#" className="hover:text-white transition"><Users className="w-4 h-4" /></a>
+            <a href="#" className="hover:text-white transition"><Gamepad2 className="w-4 h-4" /></a>
+          </div>
+        </div>
+      </aside>
+
+      {/* DYNAMIC SCROLL CONTAINER */}
+      <main className="flex-1 md:mr-80 min-h-screen flex flex-col justify-between relative z-10 pt-24 pb-28 md:py-8 px-4 md:px-10 overflow-y-auto">
+        <div className="max-w-5xl mx-auto w-full">
+          
+          {/* TOP GLOBAL CONTROLLER BAR */}
+          <div className="flex flex-col md:flex-row gap-4 items-center justify-between mb-8 pb-4 border-b border-[#232428] relative">
+            {/* Autonomous Global Search */}
+            <div className="relative w-full max-w-md">
+              <Search className="pointer-events-none absolute right-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-zinc-500" />
+              <input
+                value={searchQuery}
+                onChange={(e) => { setSearchQuery(e.target.value); setShowSearchSuggestions(true); }}
+                onFocus={() => setShowSearchSuggestions(true)}
+                placeholder="ابحث عن قانون، لائحة، أو قسم..."
+                className="w-full rounded-xl border border-[#232428] bg-[#121317]/40 py-2.5 pr-11 pl-4 text-white text-xs outline-none transition-all placeholder:text-zinc-600 focus:border-[#E0B14B]/30 focus:bg-[#121317]/60"
+              />
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[9px] font-mono text-zinc-600 bg-white/5 border border-white/10 px-1.5 py-0.5 rounded font-bold">
+                ⌘ K
+              </span>
+
+              {/* Suggestions Dropdown */}
+              {showSearchSuggestions && searchResults.length > 0 && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setShowSearchSuggestions(false)} />
+                  <div className="absolute left-0 right-0 mt-2 bg-[#121317] border border-[#232428] rounded-xl shadow-2xl p-2 z-50 animate-[fadeIn_0.2s_ease-out]">
+                    {searchResults.map((suggestion: any, idx: number) => (
+                      <button
+                        key={idx}
+                        onClick={() => handleSuggestionClick(suggestion)}
+                        className="w-full text-right px-4.5 py-3 rounded-lg text-xs font-semibold hover:bg-white/5 text-zinc-300 hover:text-white flex items-center justify-between transition"
+                      >
+                        <span>{suggestion.label}</span>
+                        <ArrowLeft className="w-3 h-3 rotate-180 opacity-40" />
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Quick connection shortcuts */}
+            <div className="flex items-center gap-3">
+              <button 
+                onClick={handleCopyIp}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs bg-gradient-to-r from-[#E0B14B] to-[#C9972F] text-zinc-950 font-black shadow-[0_4px_15px_rgba(224,177,75,0.15)] hover:shadow-[0_4px_25px_rgba(224,177,75,0.3)] transition-all duration-300"
+              >
+                <span>اتصل بالسيرفر</span>
+                <Monitor className="w-3.5 h-3.5" />
+              </button>
+              
+              <button
+                onClick={() => {
+                  const devPanel = document.getElementById('admin-dashboard-btn');
+                  if (devPanel) devPanel.click();
+                }}
+                className="px-4 py-2.5 rounded-xl border border-white/5 bg-[#121317]/60 text-white font-semibold text-xs hover:bg-[#121317] transition-all"
+              >
+                تسجيل الدخول
+              </button>
+            </div>
+          </div>
+
+          {/* MAIN PAGE ROUTER CONTENT */}
+          <div className="space-y-12">
+            {activeTab === 'home' && (
+              <>
+                {/* 1. CINEMATIC HERO SECTION */}
+                <section className="relative rounded-[1.5rem] border border-[#232428] overflow-hidden min-h-[440px] flex items-center p-8 md:p-12 shadow-2xl shimmer-hover">
+                  <div className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-[#E0B14B]" />
+                  <div className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-[#E0B14B]" />
+                  <div className="shimmer-line" />
+                  
+                  {/* Background Overlays */}
+                  <div className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat opacity-[0.24] scale-[1.03]" style={{ backgroundImage: `url('https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=1600&auto=format&fit=crop')` }} />
+                  {/* Flash effects */}
+                  <div className="absolute top-1/4 -right-24 w-80 h-80 bg-red-600/[0.12] rounded-full blur-[90px] animate-pulse" style={{ animationDuration: '3.5s' }} />
+                  <div className="absolute bottom-1/4 -left-24 w-80 h-80 bg-blue-600/[0.15] rounded-full blur-[90px] animate-pulse" style={{ animationDuration: '2.5s' }} />
+                  <div className="absolute inset-0 bg-gradient-to-l from-zinc-950 via-zinc-950/70 to-transparent z-10" />
+
+                  {/* Main text content */}
+                  <div className="relative z-20 max-w-xl text-right">
+                    <span className="inline-block text-[10px] font-black tracking-wider text-[#E0B14B] bg-[#E0B14B]/10 border border-[#E0B14B]/20 rounded-full px-4 py-1.5 mb-5 uppercase">
+                      مرحباً بك في مدينة ساندي
+                    </span>
+                    <h2 className="text-5xl md:text-7xl font-black text-white leading-none tracking-tight">
+                      ساندي <span className="bg-gradient-to-r from-[#E0B14B] to-[#C9972F] bg-clip-text text-transparent drop-shadow-[0_2px_15px_rgba(224,177,75,0.2)]">RP</span>
+                    </h2>
+                    <h3 className="text-xl font-bold text-zinc-100 mt-4 tracking-wide">أقوى تجربة رول بلاي عربية</h3>
+                    <p className="text-sm text-zinc-400 mt-4 leading-loose font-medium">
+                      بيئة واقعية متكاملة وقوانين عادلة مصممة بعناية لمنحك تجربة رول بلاي لا مثيل لها. وظائف واقعية، تجارة حرة، وعصابات منظمة.
+                    </p>
+
+                    {/* Action buttons */}
+                    <div className="flex flex-wrap gap-3.5 mt-8">
+                      <button 
+                        onClick={handleCopyIp}
+                        className="px-6 py-3 rounded-xl text-xs font-black bg-gradient-to-r from-[#E0B14B] to-[#C9972F] text-zinc-950 hover:shadow-[0_4px_25px_rgba(224,177,75,0.3)] transition"
+                      >
+                        اتصل بالسيرفر
+                      </button>
+                      <a 
+                        href={settings.discord_url} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="px-6 py-3 rounded-xl text-xs font-bold border border-white/10 hover:border-white/20 bg-white/5 hover:bg-white/10 text-white transition"
+                      >
+                        دخول الديسكورد
+                      </a>
+                      <button 
+                        onClick={() => setActiveTab('rules')}
+                        className="px-6 py-3 rounded-xl text-xs font-bold border border-white/5 bg-zinc-900/40 text-zinc-300 hover:text-white transition"
+                      >
+                        تصفح القوانين
+                      </button>
+                    </div>
+                  </div>
+                </section>
+
+                {/* 2. SERVER STATISTICS ROW */}
+                <section className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                  {[
+                    { label: 'اللاعبين الآن', val: '128', sub: 'متصل', color: 'text-amber-400 bg-amber-500/5 border-amber-500/10' },
+                    { label: 'الشرطة النشطة', val: '24', sub: 'ميداني', color: 'text-blue-400 bg-blue-500/5 border-blue-500/10' },
+                    { label: 'الكوادر الطبية', val: '18', sub: 'طوارئ', color: 'text-red-400 bg-red-500/5 border-red-500/10' },
+                    { label: 'العصابات المعتمدة', val: '8', sub: 'نشطة', color: 'text-purple-400 bg-purple-500/5 border-purple-500/10' },
+                    { label: 'استقرار السيرفر', val: '99.9%', sub: 'Uptime', color: 'text-emerald-400 bg-emerald-500/5 border-emerald-500/10' },
+                  ].map((stat, idx) => (
+                    <div 
+                      key={idx}
+                      className={`p-4.5 rounded-xl border relative overflow-hidden text-right shadow-md ${stat.color}`}
+                    >
+                      <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t border-l border-white/10" />
+                      <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-wide">{stat.label}</p>
+                      <p className="text-2xl font-black text-white mt-1.5 font-mono">{stat.val}</p>
+                      <p className="text-[9px] text-zinc-400 font-medium mt-0.5">{stat.sub}</p>
+                    </div>
+                  ))}
+                </section>
+
+                {/* 3. SPLIT MAIN COLUMNS SECTION */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                  {/* Left Column (Categories List) */}
+                  <div className="lg:col-span-2 space-y-6">
+                    <div className="flex items-center justify-between border-b border-[#232428] pb-3">
+                      <h3 className="text-lg font-black text-white">الأقسام واللوائح الأساسية</h3>
+                      <button onClick={() => setActiveTab('categories')} className="text-xs text-[#E0B14B] hover:underline font-bold">عرض جميع الأقسام ←</button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {HOMEPAGE_CATEGORIES.map((cat, idx) => (
+                        <div
+                          key={cat.id}
+                          onClick={() => {
+                            if (cat.id === 'constitution') setActiveTab('constitution');
+                            else {
+                              setActiveTab('rules');
+                              const targetCat = categories.find(c => normalizeBookTitle(c.name).includes(normalizeBookTitle(cat.name)));
+                              // Active category is handled internally by RulesDisplay
+                            }
+                          }}
+                          className="group relative overflow-hidden bg-[#121317]/40 border border-[#232428] rounded-xl p-5 text-right cursor-pointer hover:border-[#E0B14B]/30 hover:shadow-[0_0_25px_rgba(224,177,75,0.06)] hover:-translate-y-0.5 transition-all duration-300 shimmer-hover carbon-stripes"
+                        >
+                          <div className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-[0.035] group-hover:scale-105 transition-transform duration-500" style={{ backgroundImage: `url('${cat.img}')` }} />
+                          <div className="absolute top-0 right-0 w-2 h-2 border-t-2 border-r-2 border-white/5 group-hover:border-[#E0B14B]/40 transition" />
+                          <div className="shimmer-line" />
+
+                          <div className="flex items-start justify-between relative z-10">
+                            <div className="w-11 h-11 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 group-hover:text-[#E0B14B] transition-colors shrink-0">
+                              <cat.icon className="w-5.5 h-5.5" />
+                            </div>
+                            <span className="text-[10px] font-mono text-zinc-500 bg-white/5 px-2 py-0.5 rounded border border-white/5 tracking-wider font-bold">
+                              {cat.count}
+                            </span>
+                          </div>
+
+                          <div className="mt-4 relative z-10 text-right">
+                            <h4 className="text-base font-extrabold text-white group-hover:text-[#E0B14B] transition-colors">{cat.name}</h4>
+                            <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed font-medium line-clamp-2">{cat.desc}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Right Column (Sidebar timeline) */}
+                  <div className="lg:col-span-1 space-y-6">
+                    <div className="flex items-center justify-between border-b border-[#232428] pb-3">
+                      <h3 className="text-lg font-black text-white">آخر التحديثات والقرارات</h3>
+                      <button onClick={() => setActiveTab('updates')} className="text-xs text-[#E0B14B] hover:underline font-bold">عرض الكل</button>
+                    </div>
+
+                    <div className="space-y-3">
+                      {getTimelineUpdates().map((upd, idx) => (
+                        <div 
+                          key={idx} 
+                          className="p-4 bg-[#121317]/50 border border-[#232428] rounded-xl flex gap-3 text-right relative overflow-hidden"
+                        >
+                          <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t border-l border-white/5" />
+                          <div className="flex flex-col items-center justify-center shrink-0 w-16 h-12 bg-white/5 border border-white/5 rounded-lg text-center">
+                            <span className="text-[9px] text-zinc-500 font-bold leading-none">تاريخ</span>
+                            <span className="text-xs font-black text-zinc-300 leading-none mt-1">{upd.date.split(' ')[0]}</span>
+                          </div>
+
+                          <div className="flex-1 min-w-0 text-right">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className={`text-[9px] font-bold px-2 py-0.5 rounded border ${upd.tagClass}`}>
+                                {upd.tag}
+                              </span>
+                              <span className="text-[10px] text-zinc-500 font-bold">{upd.dept}</span>
+                            </div>
+                            <p className="text-xs text-white mt-1.5 font-bold truncate">{upd.text}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Explore map banner */}
+                    <div className="relative rounded-xl border border-[#232428] overflow-hidden p-5 text-right shadow-lg shimmer-hover flex flex-col justify-end min-h-[160px] carbon-stripes">
+                      <div className="absolute inset-0 bg-cover bg-center opacity-[0.25] transition-opacity hover:opacity-40" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=400')" }} />
+                      <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/70 to-transparent" />
+                      <div className="shimmer-line" />
+
+                      <div className="relative z-10 text-right">
+                        <h4 className="text-base font-extrabold text-white">خريطة مدينة ساندي</h4>
+                        <p className="text-[10px] text-zinc-400 mt-1">اكتشف تفاصيل العقارات والشركات الموزعة بالمدينة.</p>
+                        <button className="mt-3.5 px-4.5 py-2 rounded-lg bg-gradient-to-r from-[#E0B14B] to-[#C9972F] text-zinc-950 font-black text-[10px]">
+                          استكشف الخريطة
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 4. GETTING STARTED GUIDE */}
+                <section className="p-6 md:p-8 bg-[#121317]/30 border border-[#232428] rounded-[1.5rem] relative overflow-hidden">
+                  <div className="text-center mb-6">
+                    <h3 className="text-xl font-black text-white">كيف تبدأ رحلتك في ساندي RP؟</h3>
+                    <p className="text-xs text-zinc-500 mt-1">ثلاث خطوات بسيطة تفصلك عن أقوى تجربة رول بلاي.</p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                    {[
+                      { step: '1', title: 'انضم للديسكورد', desc: 'انضم لمجتمعنا ووثق حسابك للحصول على كامل الصلاحيات وتحديثات المدينة.', icon: MessageCircle },
+                      { step: '2', title: 'اقرأ القوانين', desc: 'اقرأ بنود الدستور وقوانين الفصائل بعناية لتجنب مخالفات القواعد داخل اللعب.', icon: FileText },
+                      { step: '3', title: 'ادخل المدينة', desc: 'انسخ عنوان الـ IP الخاص بنا، اتصل بالسيرفر واستمتع بتجربتك الفريدة.', icon: Gamepad2 },
+                    ].map((st, idx) => (
+                      <div key={idx} className="flex flex-col items-center text-center p-5 bg-[#121317]/50 border border-[#232428] rounded-xl relative">
+                        <span className="w-8 h-8 rounded-full flex items-center justify-center bg-gradient-to-r from-[#E0B14B] to-[#C9972F] text-zinc-950 font-black text-sm absolute -top-4">
+                          {st.step}
+                        </span>
+                        <st.icon className="w-7 h-7 text-[#E0B14B] mt-2 mb-3" />
+                        <h4 className="font-extrabold text-white text-base">{st.title}</h4>
+                        <p className="text-xs text-zinc-400 mt-2 leading-relaxed">{st.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* 5. FAQ ACCORDION SECTION */}
+                <section className="space-y-4">
+                  <div className="border-b border-[#232428] pb-3 text-right">
+                    <h3 className="text-lg font-black text-white">الأسئلة الشائعة</h3>
+                  </div>
+
+                  <div className="space-y-3">
+                    {FAQ_ITEMS.map((faq, idx) => {
+                      const isOpen = faqOpen[idx];
+                      return (
+                        <div 
+                          key={idx} 
+                          className="bg-[#121317]/40 border border-[#232428] rounded-xl overflow-hidden transition-all duration-300"
+                        >
+                          <button
+                            onClick={() => setFaqOpen(prev => ({ ...prev, [idx]: !prev[idx] }))}
+                            className="w-full flex items-center justify-between p-4.5 text-right font-bold text-white text-sm hover:bg-white/[0.02]"
+                          >
+                            <span>{faq.q}</span>
+                            <ChevronDown className={`w-4 h-4 text-zinc-400 transition-transform ${isOpen ? 'rotate-180 text-[#E0B14B]' : ''}`} />
+                          </button>
+                          {isOpen && (
+                            <div className="px-4.5 pb-4.5 text-xs text-zinc-400 leading-relaxed border-t border-white/5 pt-3 animate-[fadeIn_0.2s_ease-out]">
+                              {faq.a}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+
+                {/* 6. COMMUNITY FEATURES GRID */}
+                <section className="space-y-6">
+                  <div className="border-b border-[#232428] pb-3 text-right">
+                    <h3 className="text-lg font-black text-white">ميزات وأنظمة المجتمع المتطورة</h3>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {COMMUNITY_FEATURES.map((feat, idx) => (
+                      <div 
+                        key={idx} 
+                        className="p-5 bg-[#121317]/40 border border-[#232428] rounded-xl text-right relative overflow-hidden"
+                      >
+                        <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-[#E0B14B]/35" />
+                        <feat.icon className="w-6 h-6 text-[#E0B14B] mb-3" />
+                        <h4 className="font-extrabold text-white text-sm">{feat.title}</h4>
+                        <p className="text-xs text-zinc-500 mt-2 leading-relaxed">{feat.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </>
+            )}
+
+            {/* TAB-2: CATEGORIES DOCK */}
+            {activeTab === 'categories' && (
+              <>
+                <GroupsDisplay groups={sectors} members={sectorMembers} getMemberParent={(m) => m.sector_id} emptyIcon={Building2} emptyText="لا توجد قطاعات بعد" color="blue" onGroupClick={setActiveDrawerGroup} />
+                <div className="pt-8">
+                  <div className="border-b border-[#232428] pb-3 mb-6">
+                    <h3 className="text-lg font-black text-white">العصابات النشطة المعتمدة</h3>
+                  </div>
+                  <GroupsDisplay groups={gangs} members={gangMembers} getMemberParent={(m) => m.gang_id} emptyIcon={Swords} emptyText="لا توجد عصابات بعد" color="red" onGroupClick={setActiveDrawerGroup} />
+                </div>
+              </>
+            )}
+
+            {/* TAB-3: RULES VIEW */}
+            {activeTab === 'rules' && (
+              <RulesDisplay
+                categories={categories}
+                rules={rules}
+                hoveredRule={hoveredRule}
+                setHoveredRule={setHoveredRule}
+              />
+            )}
+
+            {/* TAB-4: PENALTIES BOOK READER */}
+            {activeTab === 'penalties' && (
+              <div className="space-y-4">
+                {selectedBookObj ? (
+                  <BookReader
+                    book={selectedBookObj}
+                    pages={bookPages}
+                    chapters={bookChapters}
+                    articles={bookArticles}
+                    loading={loadingBook}
+                    onBack={() => setActiveTab('home')}
+                  />
+                ) : (
+                  <div className="text-center py-16 text-zinc-500">جاري تحميل وثيقة العقوبات الرسمية...</div>
+                )}
+              </div>
+            )}
+
+            {/* TAB-5: CONSTITUTION BOOK READER */}
+            {activeTab === 'constitution' && (
+              <div className="space-y-4">
+                {selectedBookObj ? (
+                  <BookReader
+                    book={selectedBookObj}
+                    pages={bookPages}
+                    chapters={bookChapters}
+                    articles={bookArticles}
+                    loading={loadingBook}
+                    onBack={() => setActiveTab('home')}
+                  />
+                ) : (
+                  <div className="text-center py-16 text-zinc-500">جاري تحميل دستور مدينة ساندي...</div>
+                )}
+              </div>
+            )}
+
+            {/* TAB-6: JOBS / BLOCKS */}
+            {activeTab === 'jobs' && (
+              <ContentBlocksDisplay blocks={contentBlocks.filter((b) => b.parent_type === 'custom' || b.parent_type === 'sector')} />
+            )}
+
+            {/* TAB-7: LEADERSHIP / MANAGEMENT */}
+            {activeTab === 'leadership' && (
+              <ManagementDisplay management={management} />
+            )}
+
+            {/* TAB-8: WIKI / BLOCKS */}
+            {activeTab === 'wiki' && (
+              <ContentBlocksDisplay blocks={contentBlocks} />
+            )}
+
+            {/* TAB-9: LATEST UPDATES TIMELINE */}
+            {activeTab === 'updates' && (
+              <div className="max-w-2xl mx-auto space-y-6 pt-4 text-right">
+                <div className="border-b border-[#232428] pb-3 mb-6">
+                  <h3 className="text-lg font-black text-white">سجل التحديثات والإصلاحات البرمجية</h3>
+                  <p className="text-xs text-zinc-500 mt-1">تاريخ ومستجدات التعديلات على اللوائح والدستور.</p>
+                </div>
+                
+                <div className="space-y-6">
+                  {getTimelineUpdates().map((upd, idx) => (
+                    <div key={idx} className="relative pr-8 pb-2 border-r border-[#232428] last:border-r-0">
+                      <div className="absolute right-[-4px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#E0B14B] shadow-[0_0_10px_rgba(224,177,75,0.8)]" />
+                      <div className="flex items-center gap-2 flex-wrap text-[10px] text-zinc-500 font-bold mb-1">
+                        <span>{upd.date}</span>

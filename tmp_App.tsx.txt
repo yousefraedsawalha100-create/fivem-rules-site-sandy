@@ -1,0 +1,450 @@
+                        <div
+                          key={cat.id}
+                          onClick={() => {
+                            if (cat.id === 'constitution') setActiveTab('constitution');
+                            else {
+                              setActiveTab('rules');
+                            }
+                          }}
+                          className="group relative bg-[#111116] border border-[#232428] rounded-xl cursor-pointer hover:border-[#E0B14B]/30 transition-all duration-300 h-64 flex flex-col justify-end text-center p-3 overflow-hidden shadow-sm"
+                        >
+                          <div className="absolute inset-0 bg-cover bg-center opacity-40 group-hover:scale-105 group-hover:opacity-60 transition-all duration-500" style={{ backgroundImage: `url('${cat.img}')` }} />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0F] via-[#0A0A0F]/90 to-transparent" />
+                          
+                          <div className="relative z-10 flex flex-col items-center">
+                            <div className={`w-10 h-10 rounded-full flex items-center justify-center mb-2 ${cat.iconBg} ${cat.color}`}>
+                              <cat.icon className="w-5 h-5" />
+                            </div>
+                            <h4 className="text-[13px] font-black text-white mb-0.5">{cat.name}</h4>
+                            <p className="text-[8px] text-zinc-400 mb-2 leading-tight h-[20px]">{cat.desc}</p>
+                            <span className="text-[9px] text-zinc-500 font-bold">{cat.count}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Right Column (Sidebar timeline) */}
+                  <div className="lg:col-span-1 space-y-6">
+                    <div className="flex items-center justify-between border-b border-[#232428] pb-3">
+                      <h3 className="text-lg font-black text-white">آخر التحديثات والقرارات</h3>
+                      <button onClick={() => setActiveTab('updates')} className="text-xs text-[#E0B14B] hover:underline font-bold">عرض الكل</button>
+                    </div>
+
+                    <div className="space-y-3">
+                      {getTimelineUpdates().map((upd, idx) => (
+                        <div 
+                          key={idx} 
+                          className="p-4 bg-[#121317]/50 border border-[#232428] rounded-xl flex gap-3 text-right relative overflow-hidden"
+                        >
+                          <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t border-l border-white/5" />
+                          <div className="flex flex-col items-center justify-center shrink-0 w-16 h-12 bg-white/5 border border-white/5 rounded-lg text-center">
+                            <span className="text-[9px] text-zinc-500 font-bold leading-none">تاريخ</span>
+                            <span className="text-xs font-black text-zinc-300 leading-none mt-1">{upd.date.split(' ')[0]}</span>
+                          </div>
+
+                          <div className="flex-1 min-w-0 text-right">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className={`text-[9px] font-bold px-2 py-0.5 rounded border ${upd.tagClass}`}>
+                                {upd.tag}
+                              </span>
+                              <span className="text-[10px] text-zinc-500 font-bold">{upd.dept}</span>
+                            </div>
+                            <p className="text-xs text-white mt-1.5 font-bold truncate">{upd.text}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Explore map banner */}
+                    <div className="relative rounded-xl border border-[#232428] overflow-hidden p-5 text-right shadow-lg shimmer-hover flex flex-col justify-end min-h-[160px] carbon-stripes">
+                      <div className="absolute inset-0 bg-cover bg-center opacity-[0.25] transition-opacity hover:opacity-40" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=400')" }} />
+                      <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/70 to-transparent" />
+                      <div className="shimmer-line" />
+
+                      <div className="relative z-10 text-right">
+                        <h4 className="text-base font-extrabold text-white">خريطة مدينة ساندي</h4>
+                        <p className="text-[10px] text-zinc-400 mt-1">اكتشف تفاصيل العقارات والشركات الموزعة بالمدينة.</p>
+                        <button className="mt-3.5 px-4.5 py-2 rounded-lg bg-gradient-to-r from-[#E0B14B] to-[#C9972F] text-zinc-950 font-black text-[10px]">
+                          استكشف الخريطة
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 4. GETTING STARTED GUIDE */}
+                <div className="flex flex-col xl:flex-row gap-4 mt-6">
+                  <div className="xl:w-2/3 bg-[#111116] border border-[#232428] rounded-xl p-5 flex flex-col xl:flex-row items-center justify-between gap-6 shadow-sm">
+                     <h3 className="text-sm font-black text-white whitespace-nowrap">كيف تبدأ في ساندي RP</h3>
+                     <div className="flex-1 flex flex-col md:flex-row items-center justify-end gap-3 md:gap-5 w-full xl:w-auto">
+                       {[
+                         { step: '3', title: 'ادخل المدينة', desc: 'استمتع بتجربة رول بلاي فريدة من نوعها', icon: Gamepad2 },
+                         { step: '2', title: 'اقرأ القوانين', desc: 'تأكد من قراءة وفهم جميع القوانين', icon: BookOpen },
+                         { step: '1', title: 'انضم للديسكورد', desc: 'انضم إلى مجتمعنا على ديسكورد', icon: MessageCircle },
+                       ].map((st, idx) => (
+                         <React.Fragment key={idx}>
+                           {idx > 0 && <span className="hidden md:block text-[#E0B14B] font-bold text-xl">÷</span>}
+                           <div className="flex items-center gap-3">
+                             <div className="text-right">
+                               <h4 className="font-extrabold text-white text-[11px]">{st.title}</h4>
+                               <p className="text-[9px] text-zinc-500 mt-0.5 font-bold">{st.desc}</p>
+                             </div>
+                             <div className="w-10 h-10 rounded-lg bg-[#0A0A0F] border border-[#232428] flex items-center justify-center shrink-0 relative">
+                               <st.icon className="w-4.5 h-4.5 text-zinc-400" />
+                               <div className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-[#E0B14B] text-[#0A0A0F] text-[10px] font-black rounded flex items-center justify-center shadow-md">{st.step}</div>
+                             </div>
+                           </div>
+                         </React.Fragment>
+                       ))}
+                     </div>
+                  </div>
+                  <div className="xl:w-1/3 relative rounded-xl border border-[#232428] overflow-hidden p-5 flex items-center justify-between bg-[#111116] shadow-sm min-h-[90px]">
+                    <div className="absolute inset-0 bg-cover bg-center opacity-[0.15]" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=400')" }} />
+                    <div className="absolute inset-0 bg-gradient-to-r from-[#111116] via-[#111116]/80 to-transparent" />
+                    <div className="relative z-10 w-full flex items-center justify-between">
+                       <button className="px-5 py-2.5 rounded-lg border border-[#E0B14B] text-[#E0B14B] font-bold text-[10px] hover:bg-[#E0B14B]/10 transition bg-[#0A0A0F]/80">
+                         استكشف الخريطة
+                       </button>
+                       <div className="text-right">
+                          <h4 className="text-[13px] font-black text-white">مدينة ساندي</h4>
+                          <p className="text-[10px] text-zinc-400 mt-0.5 font-bold">اكتشف مدينة ساندي</p>
+                       </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 5. FAQ ACCORDION SECTION */}
+                <section className="space-y-4">
+                  <div className="border-b border-[#232428] pb-3 text-right">
+                    <h3 className="text-lg font-black text-white">الأسئلة الشائعة</h3>
+                  </div>
+
+                  <div className="space-y-3">
+                    {FAQ_ITEMS.map((faq, idx) => {
+                      const isOpen = faqOpen[idx];
+                      return (
+                        <div 
+                          key={idx} 
+                          className="bg-[#111116] border border-[#232428] rounded-xl overflow-hidden transition-all duration-300"
+                        >
+                          <button
+                            onClick={() => setFaqOpen(prev => ({ ...prev, [idx]: !prev[idx] }))}
+                            className="w-full flex items-center justify-between p-4.5 text-right font-bold text-white text-sm hover:bg-white/[0.02]"
+                          >
+                            <span>{faq.q}</span>
+                            <ChevronDown className={`w-4 h-4 text-zinc-400 transition-transform ${isOpen ? 'rotate-180 text-[#E0B14B]' : ''}`} />
+                          </button>
+                          {isOpen && (
+                            <div className="px-4.5 pb-4.5 text-xs text-zinc-400 leading-relaxed border-t border-white/5 pt-3 animate-[fadeIn_0.2s_ease-out]">
+                              {faq.a}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+
+                {/* 6. COMMUNITY FEATURES GRID */}
+                <section className="space-y-6">
+                  <div className="border-b border-[#232428] pb-3 text-right">
+                    <h3 className="text-lg font-black text-white">ميزات وأنظمة المجتمع المتطورة</h3>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {COMMUNITY_FEATURES.map((feat, idx) => (
+                      <div 
+                        key={idx} 
+                        className="p-5 bg-[#111116] border border-[#232428] rounded-xl text-right relative overflow-hidden"
+                      >
+                        <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-[#E0B14B]/35" />
+                        <feat.icon className="w-6 h-6 text-[#E0B14B] mb-3" />
+                        <h4 className="font-extrabold text-white text-sm">{feat.title}</h4>
+                        <p className="text-xs text-zinc-500 mt-2 leading-relaxed">{feat.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </>
+            )}
+
+            {/* TAB-2: CATEGORIES DOCK */}
+            {activeTab === 'categories' && (
+              <>
+                <GroupsDisplay groups={sectors} members={sectorMembers} getMemberParent={(m) => m.sector_id} emptyIcon={Building2} emptyText="لا توجد قطاعات بعد" color="blue" onGroupClick={setActiveDrawerGroup} />
+                <div className="pt-8">
+                  <div className="border-b border-[#232428] pb-3 mb-6">
+                    <h3 className="text-lg font-black text-white">العصابات النشطة المعتمدة</h3>
+                  </div>
+                  <GroupsDisplay groups={gangs} members={gangMembers} getMemberParent={(m) => m.gang_id} emptyIcon={Swords} emptyText="لا توجد عصابات بعد" color="red" onGroupClick={setActiveDrawerGroup} />
+                </div>
+              </>
+            )}
+
+            {/* TAB-3: RULES VIEW */}
+            {activeTab === 'rules' && (
+              <RulesDisplay
+                categories={categories}
+                rules={rules}
+                hoveredRule={hoveredRule}
+                setHoveredRule={setHoveredRule}
+              />
+            )}
+
+            {/* TAB-4: PENALTIES BOOK READER */}
+            {activeTab === 'penalties' && (
+              <div className="space-y-4">
+                {selectedBookObj ? (
+                  <BookReader
+                    book={selectedBookObj}
+                    pages={bookPages}
+                    chapters={bookChapters}
+                    articles={bookArticles}
+                    loading={loadingBook}
+                    onBack={() => setActiveTab('home')}
+                  />
+                ) : (
+                  <div className="text-center py-16 text-zinc-500">جاري تحميل وثيقة العقوبات الرسمية...</div>
+                )}
+              </div>
+            )}
+
+            {/* TAB-5: CONSTITUTION BOOK READER */}
+            {activeTab === 'constitution' && (
+              <div className="space-y-4">
+                {selectedBookObj ? (
+                  <BookReader
+                    book={selectedBookObj}
+                    pages={bookPages}
+                    chapters={bookChapters}
+                    articles={bookArticles}
+                    loading={loadingBook}
+                    onBack={() => setActiveTab('home')}
+                  />
+                ) : (
+                  <div className="text-center py-16 text-zinc-500">جاري تحميل دستور مدينة ساندي...</div>
+                )}
+              </div>
+            )}
+
+            {/* TAB-6: JOBS / BLOCKS */}
+            {activeTab === 'jobs' && (
+              <ContentBlocksDisplay blocks={contentBlocks.filter((b) => b.parent_type === 'custom' || b.parent_type === 'sector')} />
+            )}
+
+            {/* TAB-7: LEADERSHIP / MANAGEMENT */}
+            {activeTab === 'leadership' && (
+              <ManagementDisplay management={management} />
+            )}
+
+            {/* TAB-8: WIKI / BLOCKS */}
+            {activeTab === 'wiki' && (
+              <ContentBlocksDisplay blocks={contentBlocks} />
+            )}
+
+            {/* TAB-9: LATEST UPDATES TIMELINE */}
+            {activeTab === 'updates' && (
+              <div className="max-w-2xl mx-auto space-y-6 pt-4 text-right">
+                <div className="border-b border-[#232428] pb-3 mb-6">
+                  <h3 className="text-lg font-black text-white">سجل التحديثات والإصلاحات البرمجية</h3>
+                  <p className="text-xs text-zinc-500 mt-1">تاريخ ومستجدات التعديلات على اللوائح والدستور.</p>
+                </div>
+                
+                <div className="space-y-6">
+                  {getTimelineUpdates().map((upd, idx) => (
+                    <div key={idx} className="relative pr-8 pb-2 border-r border-[#232428] last:border-r-0">
+                      <div className="absolute right-[-4px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#E0B14B] shadow-[0_0_10px_rgba(224,177,75,0.8)]" />
+                      <div className="flex items-center gap-2 flex-wrap text-[10px] text-zinc-500 font-bold mb-1">
+                        <span>{upd.date}</span>
+                        <span>•</span>
+                        <span className={`px-2 py-0.5 rounded border ${upd.tagClass}`}>{upd.tag}</span>
+                        <span>•</span>
+                        <span className="text-[#E0B14B]">{upd.dept}</span>
+                      </div>
+                      <h4 className="font-extrabold text-white text-base">{upd.text}</h4>
+                      <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+                        تم اعتماد هذا التعديل بقرار من الإدارة العليا ويسري العمل بموجبه على جميع القطاعات ذات العلاقة فور تاريخ نشره.
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* FOOTER */}
+          <footer className="mt-20 border-t border-[#232428] pt-12 pb-6 text-center text-xs space-y-4">
+            <div className="flex items-center justify-center gap-6 text-[#A0A3AD] font-bold">
+              <a href="#" className="hover:text-white transition">الديسكورد</a>
+              <a href="#" className="hover:text-white transition">تيك توك</a>
+              <a href="#" className="hover:text-white transition">إنستغرام</a>
+              <a href="#" className="hover:text-white transition">يوتيوب</a>
+            </div>
+            <p className="text-zinc-600 font-semibold">
+              سيرفر {settings.server_name || 'ساندي رول بلاي'} © {new Date().getFullYear()} — جميع الحقوق محفوظة لوزارة الداخلية والتشريع
+            </p>
+          </footer>
+        </div>
+      </main>
+
+      {/* MOBILE BOTTOM NAVIGATION BAR */}
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#121317]/95 border-t border-[#232428] backdrop-blur-xl px-2 py-3 flex items-center justify-around">
+        {SIDEBAR_NAV.slice(0, 5).map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex flex-col items-center gap-1 py-1 px-3.5 rounded-xl transition-all duration-300 ${
+                isActive ? 'text-[#E0B14B] bg-amber-500/5' : 'text-zinc-500'
+              }`}
+            >
+              <tab.icon className="w-5 h-5" />
+              <span className="text-[9px] font-black">{tab.name}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Slide-over Detail Drawer */}
+      {activeDrawerGroup && (
+        <div 
+          className="fixed inset-0 z-50 flex items-stretch justify-start bg-black/70 backdrop-blur-sm animate-[fadeIn_0.2s_ease-out]"
+          onClick={() => setActiveDrawerGroup(null)}
+        >
+          <div 
+            className="w-full max-w-lg bg-[#121317] border-r border-[#232428] shadow-2xl p-6 md:p-8 flex flex-col justify-between overflow-y-auto animate-slide-over"
+            onClick={(e) => e.stopPropagation()}
+            dir="rtl"
+          >
+            <div>
+              <div className="flex items-center justify-between mb-6 pb-4 border-b border-[#232428]">
+                <div className="flex items-center gap-4">
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center border ${
+                    activeDrawerGroup.type === 'sector' 
+                      ? 'bg-blue-500/10 border-blue-500/20 text-blue-400' 
+                      : 'bg-red-500/10 border-red-500/20 text-red-400'
+                  }`}>
+                    <DynamicIcon name={activeDrawerGroup.icon} className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-black text-white">{activeDrawerGroup.name}</h3>
+                    <p className="text-xs text-zinc-500 mt-0.5">
+                      {activeDrawerGroup.type === 'sector' ? 'تفاصيل قطاع رسمي معتمد' : 'تفاصيل عصابة معتمدة'}
+                    </p>
+                  </div>
+                </div>
+                <button 
+                  onClick={() => setActiveDrawerGroup(null)}
+                  className="p-2 hover:bg-white/5 rounded-xl text-zinc-400 hover:text-white transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Members */}
+              <div className="space-y-4">
+                <h4 className="text-xs font-bold text-zinc-500 uppercase tracking-widest flex items-center justify-between">
+                  <span>أعضاء الكادر الفني</span>
+                  <span className="text-[10px] text-amber-500 font-mono">({
+                    (activeDrawerGroup.type === 'sector' 
+                      ? sectorMembers.filter(m => m.sector_id === activeDrawerGroup.id) 
+                      : gangMembers.filter(m => m.gang_id === activeDrawerGroup.id)
+                    ).length
+                  })</span>
+                </h4>
+                
+                <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+                  {(activeDrawerGroup.type === 'sector' 
+                    ? sectorMembers.filter(m => m.sector_id === activeDrawerGroup.id) 
+                    : gangMembers.filter(m => m.gang_id === activeDrawerGroup.id)
+                  )
+                    .map((member, index) => (
+                      <div 
+                        key={member.id}
+                        className="flex items-center justify-between p-3.5 rounded-xl bg-zinc-950/40 border border-[#232428] hover:border-zinc-700/40 transition-all duration-300"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className={`text-xs font-bold w-6 h-6 rounded-lg flex items-center justify-center ${
+                            activeDrawerGroup.type === 'sector' 
+                              ? 'bg-blue-500/10 text-blue-400' 
+                              : 'bg-red-500/10 text-red-400'
+                          }`}>
+                            {index + 1}
+                          </span>
+                          <span className="font-bold text-white text-sm">{member.name}</span>
+                        </div>
+                        {member.rank_name && (
+                          <span className={`text-[9px] font-extrabold px-2.5 py-1 rounded-full border ${
+                            activeDrawerGroup.type === 'sector'
+                              ? 'bg-blue-500/10 border-blue-500/20 text-blue-300'
+                              : 'bg-red-500/10 border-red-500/20 text-red-300'
+                          }`}>
+                            {member.rank_name}
+                          </span>
+                        )}
+                      </div>
+                    ))}`
+                  {(activeDrawerGroup.type === 'sector' 
+                    ? sectorMembers.filter(m => m.sector_id === activeDrawerGroup.id) 
+                    : gangMembers.filter(m => m.gang_id === activeDrawerGroup.id)
+                  )
+                    .length === 0 && (
+                      <div className="text-center py-6 text-zinc-500 text-sm">لا يوجد أعضاء مسجلين حالياً.</div>
+                    )}
+                </div>
+              </div>
+
+              {/* Rules and content blocks */}
+              <div className="mt-8 space-y-4">
+                <h4 className="text-xs font-bold text-zinc-500 uppercase tracking-widest">لوائح وتعليمات</h4>
+                <div className="space-y-4">
+                  {contentBlocks
+                    .filter((b) => b.parent_type === activeDrawerGroup.type && b.parent_id === activeDrawerGroup.id)
+                    .map((block) => (
+                      <div key={block.id} className="p-4 rounded-xl bg-zinc-900/30 border border-[#232428] space-y-3">
+                        {block.title && <h5 className="font-bold text-white text-sm">{block.title}</h5>}
+                        {block.body && <p className="text-zinc-400 text-xs leading-relaxed whitespace-pre-wrap">{block.body}</p>}
+                        {block.media_type === 'image' && block.media_url && (
+                          <img src={block.media_url} alt="" className="w-full h-auto rounded-lg border border-white/5 max-h-48 object-cover" />
+                        )}
+                        {block.media_type === 'video' && block.media_url && (
+                          <video src={block.media_url} controls className="w-full h-auto rounded-lg border border-white/5" />
+                        )}
+                      </div>
+                    ))}
+                  {contentBlocks.filter((b) => b.parent_type === activeDrawerGroup.type && b.parent_id === activeDrawerGroup.id).length === 0 && (
+                    <div className="text-zinc-500 text-xs leading-relaxed italic">لا توجد لوائح أو نصوص إضافية مسجلة لهذه المجموعة.</div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8 pt-4 border-t border-[#232428]">
+              <button 
+                onClick={() => setActiveDrawerGroup(null)}
+                className="w-full py-3 bg-zinc-900 hover:bg-zinc-800 text-white font-bold rounded-xl text-sm transition-colors border border-[#232428]"
+              >
+                إغلاق ملف البيانات
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============ BOOKS PUBLIC VIEW ==========
+type LibraryBookEntry = {
+  key: string;
+  title: string;
+  description: string;
+  cover: string;
+  featured?: boolean;
+  book: Book;
